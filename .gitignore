@@ -1,12 +1,9 @@
 *.iml
 .gradle
 /local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+/.idea/*
+!/.idea/codeStyles/
+!/.idea/inspectionProfiles/
 .DS_Store
 /build
 /captures
@@ -18,3 +15,27 @@ local.properties
 model/venv/
 model/tf15_env/
 __pycache__/
+.kotlin/
+model/.venv/
+
+# College build: media with no licence to share. Never commit these.
+/app/src/college/res/raw/
+/app/src/college/res/drawable*/
+/Gestures/
+
+# Training photos
+/model/Dataset/
+/model/data/
+*.csv
+*.pkl
+
+# College papers and slides
+/Output/
+/*.pdf
+/*.pptx
+/*.docx
+
+# Signing
+keystore.properties
+*.jks
+*.keystore

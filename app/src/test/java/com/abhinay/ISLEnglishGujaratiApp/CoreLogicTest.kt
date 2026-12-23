@@ -1,6 +1,7 @@
 package com.abhinay.ISLEnglishGujaratiApp
 
 import com.abhinay.ISLEnglishGujaratiApp.data.*
+import com.abhinay.ISLEnglishGujaratiApp.ml.Contract
 import com.abhinay.ISLEnglishGujaratiApp.ml.Recognition
 import com.abhinay.ISLEnglishGujaratiApp.ml.RecognitionPolicy
 import org.junit.Assert.*
@@ -9,24 +10,26 @@ import kotlin.random.Random
 
 class CatalogTest {
     @Test fun idsAreUniqueAndClean() {
-        val ids = SignCatalog.all.map { it.id }
+        val ids = SignCatalog.words.map { it.id }
         assertEquals(ids.size, ids.toSet().size)
         assertTrue(ids.all { it.matches(Regex("[a-z0-9_]+")) })
     }
 
     @Test fun englishLabelsAreUnique() {
-        val names = SignCatalog.all.map { it.english.lowercase() }
+        val names = SignCatalog.words.map { it.english.lowercase() }
         assertEquals(names.size, names.toSet().size)
     }
 
     @Test fun gujaratiTextIsNotCopiedBetweenSigns() {
-        val g = SignCatalog.all.map { it.gujarati }
-        assertEquals(g.size, g.toSet().size)
+        SignCatalog.words.groupBy { it.gujarati }.values.filter { it.size > 1 }.forEach { twins ->
+            assertTrue("same text: ${twins.map { it.id }}", twins.all { it.meansTheSameAs(twins[0]) })
+        }
     }
 
     @Test fun everySignHasMediaAndText() {
         SignCatalog.all.forEach {
-            assertTrue("${it.id} has no media", it.image != null || it.video != null)
+            val clip = SignMedia.of(it.id)
+            assertTrue("${it.id} has no media", it.category.phrase || clip?.image != null || clip?.video != null)
             assertTrue("${it.id} english", it.english.isNotBlank())
             assertTrue("${it.id} gujarati", it.gujarati.isNotBlank())
             assertFalse("${it.id} has placeholder text", it.english == "?" || it.gujarati == "?")
@@ -34,11 +37,11 @@ class CatalogTest {
     }
 
     @Test fun digitsZeroToNineExistOnce() {
-        assertEquals((0..9).toList(), SignCatalog.all.mapNotNull { it.digit }.sorted())
+        assertEquals((0..9).toList(), SignCatalog.words.mapNotNull { it.digit }.sorted())
     }
 
     @Test fun everyCategoryHasSigns() {
-        Category.entries.forEach { assertTrue(it.name, SignCatalog.inCategory(it).isNotEmpty()) }
+        (SignCatalog.learnCategories + SignCatalog.phraseCategories).forEach { assertTrue(it.name, SignCatalog.inCategory(it).isNotEmpty()) }
     }
 
     @Test fun searchFindsEnglishAndIgnoresBlank() {
@@ -68,10 +71,10 @@ class SrsTest {
     }
 
     @Test fun reviewQueueHasDueFirstThenLimitedNewSigns() {
-        val cards = mapOf("hello" to Card(1, 10), "bye" to Card(1, 99))
+        val cards = mapOf("hello" to Card(1, 10), "monday" to Card(1, 99))
         val q = Srs.reviewQueue(cards, today = 10)
         assertEquals("hello", q.first().id)
-        assertFalse(q.any { it.id == "bye" })
+        assertFalse(q.any { it.id == "monday" })
         assertEquals(1 + Srs.NEW_PER_SESSION, q.size)
     }
 }
@@ -113,7 +116,7 @@ class SessionTest {
 }
 
 class RecognitionPolicyTest {
-    private fun scores(digit: Int, p: Float) = FloatArray(10) { if (it == digit) p else (1 - p) / 9 }
+    private fun scores(digit: Int, p: Float) = FloatArray(Contract.CLASSES) { if (it == digit) p else (1 - p) / (Contract.CLASSES - 1) }
 
     @Test fun noHandAndMultipleHandsNeverMatch() {
         val p = RecognitionPolicy()

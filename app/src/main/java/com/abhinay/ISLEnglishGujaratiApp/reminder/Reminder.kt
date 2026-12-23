@@ -36,10 +36,11 @@ object Reminder {
         return Duration.between(now, next)
     }
 
-    fun schedule(context: Context) {
+    fun schedule(context: Context, ifScheduled: ExistingPeriodicWorkPolicy = ExistingPeriodicWorkPolicy.UPDATE) {
+        // The next time is set outright: a plain daily period counts from when the last run ended, so it creeps later.
         val request = PeriodicWorkRequestBuilder<ReminderWorker>(1, TimeUnit.DAYS)
-            .setInitialDelay(delayUntilNext(LocalDateTime.now())).build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, request)
+            .setNextScheduleTimeOverride(System.currentTimeMillis() + delayUntilNext(LocalDateTime.now()).toMillis()).build()
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK, ifScheduled, request)
     }
 
     fun cancel(context: Context) = WorkManager.getInstance(context).cancelUniqueWork(WORK)
@@ -50,9 +51,9 @@ object Reminder {
         if (!granted) return
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(CHANNEL, "Daily practice", NotificationManager.IMPORTANCE_DEFAULT))
-        val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_mono)
+            .setSmallIcon(R.drawable.ic_mark)
             .setContentTitle("Time to practise")
             .setContentText("$reviewable signs are ready to review.")
             .setContentIntent(open).setAutoCancel(true).build()
@@ -66,6 +67,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val today = LocalDate.now().toEpochDay()
         val reviewable = Srs.reviewQueue(state.cards, today).size
         if (state.reminder && Reminder.shouldNotify(Streak.answeredToday(state.activity, today), reviewable)) Reminder.notify(applicationContext, reviewable)
+        if (state.reminder) Reminder.schedule(applicationContext) // 6 pm again, however late this run was
         return Result.success()
     }
 }

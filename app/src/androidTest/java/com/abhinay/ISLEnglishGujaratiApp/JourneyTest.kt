@@ -35,7 +35,7 @@ class JourneyTest {
 
     @Test fun tabsSwitchAndBackFromTabRootReturnsHome() {
         launch(onboarded = true)
-        listOf("Learn", "Practice", "Communicate", "Settings").forEach { tab ->
+        listOf("Learn", "Practice", "Phrases", "Settings").forEach { tab ->
             rule.onNodeWithText(tab).performClick()
             rule.onAllNodesWithText(tab).onFirst().assertIsDisplayed()
         }
@@ -69,14 +69,14 @@ class JourneyTest {
 
     @Test fun cameraCheckExplainsLimitsBeforeAskingForPermission() {
         launch(onboarded = true)
-        rule.onNodeWithText("Communicate").performClick()
+        rule.onNodeWithText("Practice").performClick()
         rule.onNodeWithText("Number sign check (experimental)").performClick()
         rule.onNodeWithText("Only the digits 0 to 9 are supported", substring = true).assertIsDisplayed()
     }
 
     @Test fun pinningAPhraseAddsItToTheBoard() {
         launch(onboarded = true)
-        rule.onNodeWithText("Communicate").performClick()
+        rule.onNodeWithText("Phrases").performClick()
         rule.onNodeWithText("Tap the heart on a phrase", substring = true).assertIsDisplayed()
         rule.onNodeWithText("Meeting people").performClick()
         rule.onAllNodesWithContentDescription("Add to board").onFirst().performClick()
