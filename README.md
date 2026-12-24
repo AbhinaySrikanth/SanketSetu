@@ -1,37 +1,79 @@
 # SanketSetu
 
-An offline Android app to learn a curated set of Indian Sign Language (ISL) signs, practise them, and show phrase cards to other people. English and Gujarati meanings. Formerly "ISL English-Gujarati App".
+An Android app to learn Indian Sign Language (ISL) signs, practise them, and show phrase cards to other people. English and Gujarati, no internet needed.
 
-**It is not a translator.** It does not interpret sentences or conversations and does not replace an interpreter.
+Final year college project, 2025.
 
-## What is implemented
+**It is not a translator.** It does not read sentences or conversations and does not replace an interpreter.
 
-| Area | Status |
+| What | Count |
 |---|---|
-| Learn: 172 signs in 11 lessons (pictures and videos), search, saved signs, recently viewed | Implemented |
-| Practice: spaced-repetition flashcards, multiple-choice quizzes, local progress | Implemented |
-| Communicate: 4 situations of phrase cards with a large display mode | Implemented |
-| Camera check for digits 0-9 | Experimental. Pipeline runs on the emulator; not yet tested with a real hand or phone (see MODEL_CARD.md). If a model file is missing the screen says it is unavailable. |
-| Daily goal, day streak, review of missed signs, optional 6 pm reminder (only on days you have not practised) | Implemented |
-| Half-speed playback for sign videos | Implemented |
-| Phrase board: pin phrases, swipe between phrases in a situation, speak aloud with the device's own English/Gujarati voice (spoken language, not a sign) | Implemented. Gujarati voice depends on the device. |
-| Sign-it practice: camera asks for a digit and scores only a stable correct match | Experimental, same limits as the camera check |
-| Settings: Gujarati on/off, text size, high contrast, goal, reminder, reset, privacy | Implemented |
-| Continuous or sentence-level recognition, text-to-speech, cloud features | Not implemented, not planned for this release |
+| Signs in the public build | 182 |
+| Lessons in the public build | 11 |
+| Phrase cards | 32 |
 
-Gujarati text has not had a native-speaker review. Previously reported accuracy figures are not reproducible and are not claimed.
+A unit test compares these numbers with the app.
 
-## Structure
+The Gujarati text and the signs have not been checked by a Gujarati reader or an ISL user.
 
-- `data/` sign catalog (single source of truth, media are compile-time `R` references), user store, spaced repetition, session state
-- `ml/` recognition: MediaPipe hand landmarks -> 42 floats -> TFLite digit model -> `RecognitionPolicy` (threshold + smoothing)
-- `ui/` single-activity Compose app: `Nav.kt` holds the route map and back rules, `screens/` one file per area
-- `model/` research scripts (training, evaluation). Not part of the app.
+## Screenshots
+
+Taken on an Android emulator with the `open` build.
+
+<p>
+<img src="docs/screenshots/home.jpg" width="240" alt="Home">
+<img src="docs/screenshots/learn.jpg" width="240" alt="Lessons">
+<img src="docs/screenshots/sign.jpg" width="240" alt="A sign with its video">
+</p>
+<p>
+<img src="docs/screenshots/number.jpg" width="240" alt="An ISL number">
+<img src="docs/screenshots/quiz.jpg" width="240" alt="A quiz answer">
+<img src="docs/screenshots/phrase.jpg" width="240" alt="A phrase card">
+</p>
+
+## What it does
+
+| Area | What is there |
+|---|---|
+| Learn | Eleven lessons, each showing how much of it you have learned. Search in English or Gujarati, saved signs, half speed video |
+| Practice | Flashcards that bring back what you miss, quizzes, a daily goal, an optional 6 pm reminder |
+| Camera check | Experimental. Checks the Indian Sign Language numbers 0 to 9 made with one hand, left or right, on the phone itself. See [MODEL_CARD.md](MODEL_CARD.md) |
+| Phrases | Large phrase cards for four situations, read aloud with the phone's own voices |
+| Settings | Gujarati on or off, text size, high contrast, goal, reminder, reset |
+
+## Pictures and videos
+
+| Used for | Source | Licence |
+|---|---|---|
+| 172 signs | [INCLUDE](https://zenodo.org/records/4010759) by Advaith Sridhar, Rohith Gandhi Ganesan, Pratyush Kumar and Mitesh Khapra, signed by deaf students of St. Louis School for the Deaf, Adyar, Chennai | CC BY 4.0 |
+| 10 numbers, in both builds | [ISL number photos](https://data.mendeley.com/datasets/2tj6c7pzfk/1) by Sarthak Hambir and others | CC BY 4.0 |
+
+The clips were made smaller and their sound was removed. The app shows the source and licence on each sign's own page, and `OpenClips.kt` gives the original file of each one.
+
+## Two builds
+
+| Build | Media | Who it is for |
+|---|---|---|
+| `open` | Openly licensed clips only | Anyone |
+| `college` | Media collected online in 2025, with no licence to share | One laptop and one phone. Its files are not in this version of the code |
+
+They have different app ids, so both can sit on one phone.
 
 ## Build
 
+You need JDK 17 and the Android SDK (platform 36).
+
 ```
-gradlew.bat :app:testDebugUnitTest :app:assembleDebug
+./gradlew :app:testOpenDebugUnitTest :app:assembleOpenDebug
 ```
 
-Requires JDK 17 and the Android SDK (platform 36). Release builds use R8 and resource shrinking; signing is not configured in the repository.
+For how to fetch the public clips, run `python tools/fetch_open_clips.py --help`.
+
+## Where things are
+
+| Folder | What is in it |
+|---|---|
+| `app/src/main` | The app. `data/SignCatalog.kt` holds every word, `ml/` the camera check, `ui/` the screens |
+| `app/src/open`, `app/src/college` | `SignMedia.kt` for each build: which clip shows a sign, its source, licence and signer (the public build's list is in `OpenClips.kt`) |
+| `model/` | The camera model's scripts, and the Python copy of the app's hand sums |
+| `tools/` | Scripts that fill each build with its media |

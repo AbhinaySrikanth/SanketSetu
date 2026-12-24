@@ -28,7 +28,7 @@ object Srs {
     /** Review queue: everything due, then up to [NEW_PER_SESSION] unseen signs in curriculum order. */
     fun reviewQueue(cards: Map<String, Card>, today: Long): List<Sign> {
         val dueSigns = due(cards, today).mapNotNull(SignCatalog::get)
-        val fresh = SignCatalog.learnCategories.flatMap(SignCatalog::inCategory)
+        val fresh = SignCatalog.learnable
             .filter { it.id !in cards }.take(NEW_PER_SESSION)
         return dueSigns + fresh
     }
@@ -37,13 +37,16 @@ object Srs {
 class QuizQuestion(val sign: Sign, val options: List<Sign>)
 
 object Quiz {
-    /** Multiple choice: show a sign, pick its meaning. Distractors come from the same category first. */
+    /**
+     * Multiple choice: show a sign, pick its meaning. Only signs with a clip are asked. Wrong answers come from the
+     * same lesson first, and no two answers in a question mean the same thing.
+     */
     fun build(pool: List<Sign>, count: Int, rng: Random = Random): List<QuizQuestion> =
-        pool.shuffled(rng).take(count).map { s ->
-            val same = SignCatalog.inCategory(s.category).filter { it.id != s.id && it.english != s.english }.shuffled(rng)
-            val others = SignCatalog.all.filter { it.category != s.category && it.english != s.english }.shuffled(rng)
-            val wrong = (same + others).take(3)
-            QuizQuestion(s, (wrong + s).shuffled(rng))
+        pool.filter { SignMedia.of(it.id) != null }.shuffled(rng).take(count).map { s ->
+            val (same, others) = SignCatalog.learnable.shuffled(rng).partition { it.category == s.category }
+            val options = mutableListOf(s)
+            for (o in same + others) if (options.size < 4 && options.none { it.meansTheSameAs(o) }) options += o
+            QuizQuestion(s, options.shuffled(rng))
         }
 }
 

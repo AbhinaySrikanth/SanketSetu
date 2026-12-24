@@ -43,8 +43,8 @@ class StreakTest {
 
 class WeakSignsTest {
     @Test fun onlyBoxZeroCardsAreWeakMostOverdueFirst() {
-        val cards = mapOf("hello" to Card(0, 5), "bye" to Card(2, 5), "no" to Card(0, 3))
-        assertEquals(listOf("no", "hello"), Srs.weak(cards).map { it.id })
+        val cards = mapOf("hello" to Card(0, 5), "tuesday" to Card(2, 5), "monday" to Card(0, 3))
+        assertEquals(listOf("monday", "hello"), Srs.weak(cards).map { it.id })
     }
 }
 
@@ -68,7 +68,7 @@ class SignItTest {
 
     @Test fun noHandOrUncertainClearsSeenAndDoesNotScore() {
         val start = SignItState(target = 4, seen = 9)
-        listOf(Recognition.NoHand, Recognition.NotConfident, Recognition.MultipleHands, Recognition.Starting).forEach {
+        listOf(Recognition.NoHand, Recognition.NotConfident, Recognition.TooFar, Recognition.MultipleHands, Recognition.Starting).forEach {
             val (s, solved) = start.onRecognition(it, rng)
             assertFalse(solved)
             assertNull(s.seen)

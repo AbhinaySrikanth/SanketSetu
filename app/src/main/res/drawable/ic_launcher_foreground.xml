@@ -1,7 +1,6 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- Bridge ("setu"): an arch over a deck, two piers -->
-    <path android:fillColor="#FFFFFF" android:pathData="M30,66 L30,60 C30,44 40,36 54,36 C68,36 78,44 78,60 L78,66 L72,66 L72,60 C72,48 65,42 54,42 C43,42 36,48 36,60 L36,66 Z" />
-    <path android:fillColor="#63C5C3" android:pathData="M24,66 L84,66 L84,72 L24,72 Z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M34,72 L40,72 L40,80 L34,80 Z M68,72 L74,72 L74,80 L68,80 Z" />
+    <!-- A signing hand over a bridge ("setu") -->
+    <path android:fillColor="#FFF8EE" android:pathData="M34.05,43.95L38.6,48.5Q41.97,51.9 41.97,46.5V35.5A3.16,3.16 0 0,1 48.28,35.5V49.64A1.38,1.38 0 0,0 51.05,49.64V32.91A3.16,3.16 0 0,1 57.37,32.91V49.64A1.38,1.38 0 0,0 60.13,49.64V35.07A3.16,3.16 0 0,1 66.45,35.07V49.64A1.38,1.38 0 0,0 69.21,49.64V40.69A3.16,3.16 0 0,1 75.53,40.69V54.83C75.53,59.15 73.36,62.61 69.99,63.13Q67.74,63.48 65.58,61.75C61.86,58.72 58.4,56.99 54.08,56.99C49.75,56.99 46.29,58.72 43,61.4Q40.3,63.5 37.3,59.9L28.95,49.05A3.6,3.6 0 0,1 34.05,43.95Z" />
+    <path android:fillColor="#FFD469" android:pathData="M32.38,75.81V72.99C35.67,72.05 37.74,70.17 39.62,67.82C43.38,63.12 47.89,60.77 54,60.77C60.11,60.77 64.62,63.12 68.38,67.82C70.26,70.17 72.33,72.05 75.62,72.99V75.81A1.41,1.41 0 0,1 74.21,77.22H68.1C66.22,71.3 61.05,68.2 54,68.2C46.95,68.2 41.78,71.3 39.9,77.22H33.79A1.41,1.41 0 0,1 32.38,75.81Z" />
 </vector>

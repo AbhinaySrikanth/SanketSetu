@@ -51,8 +51,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun startQuiz(key: String) {
-        val pool = if (key == "mixed") SignCatalog.learnCategories.flatMap(SignCatalog::inCategory)
-        else SignCatalog.inCategory(Category.valueOf(key))
+        val pool = if (key == "mixed") SignCatalog.learnable else SignCatalog.inCategory(Category.valueOf(key))
         quiz.value = QuizState(Quiz.build(pool, 10))
     }
     fun answerQuiz(option: Sign) {
@@ -69,7 +68,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setTextScale(v: Int) = store.setTextScale(v)
     fun setHighContrast(v: Boolean) = store.setHighContrast(v)
     fun toggleFavorite(id: String) = store.toggleFavorite(id)
-    fun viewed(id: String) = store.viewed(id)
     fun markLearned(id: String) = store.markLearned(id, today())
     fun resetProgress() = store.resetProgress()
 }
